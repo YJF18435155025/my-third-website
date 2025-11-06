@@ -1,0 +1,543 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航路点提取工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 300px;
+            padding: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        .output-area {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .stats {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .failed-item {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 5px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+        
+        .example {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .example h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 航路点提取工具</h1>
+            <p>专业、高效的航路点识别与转换工具</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">📥 输入数据</h2>
+                
+                <div class="example">
+                    <h4>📋 使用示例</h4>
+                    <p>输入：<span class="highlight">北京/首都经RUSDO、W45VAGBI、B215EKETA、B208长治NDB(SQ)至长治/王村</span></p>
+                    <p>输出：<span class="highlight">RUSDO W45 VAGBI B215 EKETA B208 SQ</span></p>
+                </div>
+                
+                <textarea id="inputText" placeholder="请在此处粘贴或输入航路点描述文本...&#10;例如：西安/咸阳经洛川VOR(WJC)、G212大王庄VOR(VYK)、W34VAPGU、W100ORAVA、W201UNSEK、A326DONVO、G597至AGAVO"></textarea>
+                
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="convertWaypoints()">
+                        <span>🔧 转换航路点</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearAll()">
+                        <span>🗑️ 清空所有</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadExample()">
+                        <span>📚 加载示例</span>
+                    </button>
+                </div>
+                
+                <div class="stats" id="inputStats">
+                    <div class="stat-item">
+                        <span>输入行数：</span>
+                        <span id="inputLineCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>字符数量：</span>
+                        <span id="inputCharCount">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">📤 转换结果</h2>
+                
+                <textarea id="outputText" class="output-area" readonly placeholder="转换结果将显示在这里..."></textarea>
+                
+                <div class="controls">
+                    <button class="btn btn-success" onclick="copyToClipboard()">
+                        <span>📋 复制结果</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadResult()">
+                        <span>💾 下载结果</span>
+                    </button>
+                </div>
+                
+                <div class="stats" id="outputStats">
+                    <div class="stat-item">
+                        <span>输出行数：</span>
+                        <span id="outputLineCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>转换成功率：</span>
+                        <span id="successRate">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>成功转换：</span>
+                        <span id="successCount">0 行</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>转换失败：</span>
+                        <span id="failedCount" style="color: #e74c3c;">0 行</span>
+                    </div>
+                </div>
+                
+                <div id="failedItems" style="display: none;">
+                    <h4 style="color: #e74c3c; margin: 15px 0 10px 0;">❌ 转换失败的项目：</h4>
+                    <div id="failedList"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 航路点提取工具 | 专为民航专业人士设计</p>
+        </div>
+    </div>
+
+    <script>
+        // 核心转换函数 - 修复航路点拆分问题
+        function simpleExtractWaypoints(text) {
+            if (!text || text.trim() === '') return '';
+            
+            // 第一步：直接删除VOR和NDB字样
+            text = text.replace(/VOR/g, '').replace(/NDB/g, '');
+            
+            // 第二步：使用正则表达式提取航路点
+            // 匹配模式：航路代号（字母+数字）后接航路点名称（纯字母）
+            const routePattern = /([A-Z]\d+)([A-Z]+)/g;
+            
+            // 第三步：拆分连写的航路点
+            let processedText = text;
+            let match;
+            
+            // 查找并拆分所有航路代号+航路点名称的组合
+            while ((match = routePattern.exec(text)) !== null) {
+                const fullMatch = match[0];
+                const routeCode = match[1]; // 如 W45, B215
+                const waypoint = match[2];  // 如 VAGBI, EKETA
+                
+                // 用空格分隔航路代号和航路点名称
+                processedText = processedText.replace(fullMatch, `${routeCode} ${waypoint}`);
+            }
+            
+            // 第四步：提取所有大写字母和数字组合
+            let result = '';
+            let currentWord = '';
+            
+            for (let i = 0; i < processedText.length; i++) {
+                const char = processedText[i];
+                const code = char.charCodeAt(0);
+                
+                // 检查是否是大写字母或数字
+                if ((code >= 65 && code <= 90) || (code >= 48 && code <= 57)) {
+                    currentWord += char;
+                } else {
+                    // 当遇到非字母数字字符时，如果currentWord不为空，就添加到结果中
+                    if (currentWord !== '') {
+                        // 检查是否需要进一步拆分（处理特殊格式）
+                        const splitWords = splitSpecialFormats(currentWord);
+                        result += ' ' + splitWords;
+                        currentWord = '';
+                    }
+                }
+            }
+            
+            // 处理最后一个单词
+            if (currentWord !== '') {
+                const splitWords = splitSpecialFormats(currentWord);
+                result += ' ' + splitWords;
+            }
+            
+            // 清理多余空格并返回
+            return result.trim().replace(/\s+/g, ' ');
+        }
+        
+        // 处理特殊格式的拆分
+        function splitSpecialFormats(word) {
+            // 如果单词长度小于4，直接返回
+            if (word.length < 4) return word;
+            
+            // 检查是否是航路代号格式（字母+数字）
+            if (isRouteCode(word)) {
+                return word;
+            }
+            
+            // 检查是否是航路点名称格式（纯字母）
+            if (isWaypointName(word)) {
+                return word;
+            }
+            
+            // 尝试在字母数字边界拆分
+            for (let i = 1; i < word.length - 1; i++) {
+                const char1 = word[i];
+                const char2 = word[i + 1];
+                
+                // 字母到数字或数字到字母的转换点
+                if ((isLetter(char1) && isDigit(char2)) || 
+                    (isDigit(char1) && isLetter(char2))) {
+                    
+                    const part1 = word.substring(0, i + 1);
+                    const part2 = word.substring(i + 1);
+                    
+                    // 如果第一部分是有效的航路代号，第二部分是有效的航路点名称
+                    if (isRouteCode(part1) && isWaypointName(part2)) {
+                        return part1 + ' ' + part2;
+                    }
+                }
+            }
+            
+            // 如果没有找到拆分点，返回原词
+            return word;
+        }
+        
+        // 检查是否是航路代号（字母开头，后跟数字）
+        function isRouteCode(code) {
+            if (code.length < 2) return false;
+            
+            // 第一个字符必须是字母
+            if (!isLetter(code[0])) return false;
+            
+            // 其余字符必须是数字
+            for (let i = 1; i < code.length; i++) {
+                if (!isDigit(code[i])) return false;
+            }
+            
+            return true;
+        }
+        
+        // 检查是否是航路点名称（纯字母）
+        function isWaypointName(name) {
+            if (name.length < 2) return false;
+            
+            for (let i = 0; i < name.length; i++) {
+                if (!isLetter(name[i])) return false;
+            }
+            
+            return true;
+        }
+        
+        function isLetter(char) {
+            const code = char.charCodeAt(0);
+            return code >= 65 && code <= 90; // A-Z
+        }
+        
+        function isDigit(char) {
+            const code = char.charCodeAt(0);
+            return code >= 48 && code <= 57; // 0-9
+        }
+        
+        // 主转换函数
+        function convertWaypoints() {
+            const inputText = document.getElementById('inputText').value;
+            const outputText = document.getElementById('outputText');
+            const lines = inputText.split('\n');
+            
+            let outputLines = [];
+            let successCount = 0;
+            let failedCount = 0;
+            let failedItems = [];
+            
+            // 处理每一行
+            lines.forEach((line, index) => {
+                if (line.trim() === '') {
+                    outputLines.push('');
+                    return;
+                }
+                
+                const result = simpleExtractWaypoints(line);
+                if (result) {
+                    outputLines.push(result);
+                    successCount++;
+                } else {
+                    outputLines.push('❌ 转换失败');
+                    failedCount++;
+                    failedItems.push({
+                        line: index + 1,
+                        original: line.trim()
+                    });
+                }
+            });
+            
+            // 更新输出
+            outputText.value = outputLines.join('\n');
+            
+            // 更新统计信息
+            updateStats(inputText, outputLines, successCount, failedCount, failedItems);
+        }
+        
+        // 更新统计信息
+        function updateStats(inputText, outputLines, successCount, failedCount, failedItems) {
+            // 输入统计
+            document.getElementById('inputLineCount').textContent = inputText.split('\n').length;
+            document.getElementById('inputCharCount').textContent = inputText.length;
+            
+            // 输出统计
+            document.getElementById('outputLineCount').textContent = outputLines.length;
+            document.getElementById('successCount').textContent = successCount + ' 行';
+            document.getElementById('failedCount').textContent = failedCount + ' 行';
+            
+            const total = successCount + failedCount;
+            const successRate = total > 0 ? Math.round((successCount / total) * 100) : 0;
+            document.getElementById('successRate').textContent = successRate + '%';
+            
+            // 显示失败项目
+            const failedContainer = document.getElementById('failedItems');
+            const failedList = document.getElementById('failedList');
+            
+            if (failedCount > 0) {
+                failedContainer.style.display = 'block';
+                failedList.innerHTML = failedItems.map(item => 
+                    `<div class="failed-item">第${item.line}行: ${item.original}</div>`
+                ).join('');
+            } else {
+                failedContainer.style.display = 'none';
+            }
+        }
+        
+        // 复制到剪贴板
+        function copyToClipboard() {
+            const outputText = document.getElementById('outputText');
+            outputText.select();
+            document.execCommand('copy');
+            
+            // 显示复制成功提示
+            alert('结果已复制到剪贴板！');
+        }
+        
+        // 下载结果
+        function downloadResult() {
+            const outputText = document.getElementById('outputText').value;
+            if (!outputText) {
+                alert('没有可下载的内容！');
+                return;
+            }
+            
+            const blob = new Blob([outputText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '航路点转换结果.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // 清空所有
+        function clearAll() {
+            document.getElementById('inputText').value = '';
+            document.getElementById('outputText').value = '';
+            document.getElementById('failedItems').style.display = 'none';
+            updateStats('', [], 0, 0, []);
+        }
+        
+        // 加载示例
+        function loadExample() {
+            const example = `北京/首都经RUSDO、W45VAGBI、B215EKETA、B208长治NDB(SQ)至长治/王村
+西安/咸阳经洛川VOR(WJC)、G212大王庄VOR(VYK)、W34VAPGU、W100ORAVA、W201UNSEK、A326DONVO、G597至AGAVO
+营口/兰旗经P389、J154P388、A588SANKO、A326IKADI、W113盐城VOR(YCH)、W185NIXEM、A593无锡VOR(VMB)、W161SASAN至无锡/硕放`;
+            
+            document.getElementById('inputText').value = example;
+        }
+        
+        // 实时更新输入统计
+        document.getElementById('inputText').addEventListener('input', function() {
+            const text = this.value;
+            document.getElementById('inputLineCount').textContent = text.split('\n').length;
+            document.getElementById('inputCharCount').textContent = text.length;
+        });
+        
+        // 初始化
+        window.onload = function() {
+            updateStats('', [], 0, 0, []);
+        };
+    </script>
+</body>
+</html>
